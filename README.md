@@ -41,7 +41,40 @@ These results cover three training seeds. Iterative interpolation achieved the l
 
 ## Code availability
 
-We plan to release the experimental code here upon acceptance. The original images are available from the [IPMet Radar Image Dataset](https://github.com/rafaepires/IPMet-Radar-Dataset).
+The Python implementation is available in this repository. Start with [SG-DST training](run.py), [validation experiments](experiment.py), or the [temporal test](test.py). The [interpolation baselines](baseline.py) and [evaluation routines](evaluate.py) use the same masked inputs for all comparisons.
+
+### Quick start
+
+Use Python 3.12. Run these commands on macOS or Linux to train SG-DST for two epochs at 99% sparsity.
+
+~~~bash
+git clone https://github.com/jppbsi/saci2027-radar-rbm.git
+cd saci2027-radar-rbm
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python run.py --device cpu --epochs 2 --seeds 43 --methods sg_dst --sparsity 99 --out smoke.csv
+~~~
+
+The first run downloads the [IPMet dataset](https://github.com/rafaepires/IPMet-Radar-Dataset/tree/18d257304f0a15f322c0c99fcccf6a1009486629) as `ipmet.zip`. To reuse a local archive, pass `--archive /path/to/ipmet.zip` to the training or test command. Keep [audit.csv](audit.csv) alongside the scripts for timestamp selection and pixel hash checks.
+
+### Reproduce the experiments
+
+Run the following from the repository root with the environment active. The full runs take considerably longer than the quick start.
+
+~~~bash
+# Main validation comparison at 90% sparsity
+python run.py --device cpu --sparsity 90 --out main90.csv --methods dense static rigl masked spatial_static spatial_rigl spatial_masked sg_dst
+
+# Sparsity sweep and residual reconstruction experiments
+python experiment.py BC --device cpu
+
+# Train and evaluate the three spatial models at 95% and 99% sparsity
+python test.py
+python check.py
+~~~
+
+The temporal test uses seeds 43, 44 and 45 and 100 epochs per run. It trains from scratch on a fresh clone and reuses existing checkpoints in `weights/` on subsequent runs. Use a fresh directory to retrain. The [consistency check](check.py) recomputes the statistics from per-frame errors and verifies the daily, per-run and aggregate tables. See `test_summary.csv` for mean RMSE and `paired.csv` for pairwise comparisons.
 
 ## Contact
 
